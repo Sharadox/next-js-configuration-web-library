@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { BROWSER_LIST } from "@sharadox/next-js-configuration-web-library/browser-list";
 import { defineLocales } from "@sharadox/internationalization-web-library/locale";
 import { defineNextConfiguration } from "@sharadox/next-js-configuration-web-library/next-configuration";
 import { SECURITY_HEADERS } from "@sharadox/next-js-configuration-web-library/security-header";
@@ -72,4 +73,15 @@ test("turns on the global 404 page, keeping the site's own experimental settings
     defineNextConfiguration({ root: new URL("file:///site/"), next: { experimental: { globalNotFound: false } } })
       .experimental,
   ).toEqual({ globalNotFound: false });
+});
+
+test("gives Next.js the shared browser list, so its CSS compiler keeps :dir() for right-to-left rules", () => {
+  vi.stubEnv("BROWSERSLIST", undefined);
+  vi.stubEnv("BROWSERSLIST_CONFIG", undefined);
+  try {
+    defineNextConfiguration({ root: new URL("file:///site/") });
+    expect(process.env.BROWSERSLIST).toBe(BROWSER_LIST.join(", "));
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
