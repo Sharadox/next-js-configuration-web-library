@@ -7,6 +7,9 @@
 - redirects (all temporary, never permanent): *.vercel.app → https://<productionDomain>/:path* when productionDomain is set; "/" and addresses without a language → remembered/browser/default locale; then next.redirects()
 - experimental.globalNotFound is on (one 404 for addresses outside every route: src/app/global-not-found.tsx); next.experimental can override
 - headers: X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options DENY, Permissions-Policy (no camera/mic/geo/payment); then next.headers()
+- browsers: Next.js compiles for BROWSER_LIST (chrome >= 120, edge >= 120, firefox >= 121, safari >= 16.4), the minimum every site supports, so its CSS compiler keeps :dir() (default targets rewrite it into :lang() and break right-to-left rules); given as process.env.BROWSERSLIST when next.config loads, unless the site has its own list (package.json browserslist, .browserslistrc, browserslist) or BROWSERSLIST/BROWSERSLIST_CONFIG is already set
+- /browser-list: BROWSER_LIST: the minimum browsers
+- /browser-list-environment: applyBrowserList(root, environment = process.env): sets BROWSERSLIST unless the folder or environment has a list; defineNextConfiguration calls it
 - /domain-redirect: vercelAppRedirect(domain): every *.vercel.app address to the same path on the real domain, temporarily
 - /security-header: SECURITY_HEADERS: no MIME sniffing, private referrers, no framing, no powerful features
 - License: Sharadox Open Source License 0.1.0
