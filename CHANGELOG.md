@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/next-js-configuration-web-library`, newest first.
 
+## 0.3.3
+
+Uses the newest development builds (web-library 0.12.1-development.75 and the libraries below it), so the Luis Pires Decor sites install one copy of each.
+
 ## 0.3.2
 
 License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.

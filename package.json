@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/next-js-configuration-web-library",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "The shared Next.js configuration: Sass load paths for a site library's design helpers, locale redirects, security headers and permanent redirects from vercel.app addresses to the real domain.",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -78,8 +78,8 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@sharadox/internationalization-web-library": "^0.4.1",
-    "@sharadox/web-library": "^0.11.1"
+    "@sharadox/internationalization-web-library": "0.5.1-development.71",
+    "@sharadox/web-library": "0.12.1-development.75"
   },
   "peerDependencies": {
     "next": ">=16"
