@@ -1,13 +1,54 @@
 # @sharadox/next-js-configuration-web-library
 
-> One-call next.config for Sharadox-style apps.
+> The shared Next.js configuration: Sass load paths for a site library's design helpers, locale redirects, security headers and permanent redirects from vercel.app addresses to the real domain.
 
-- /next-configuration: defineNextConfiguration({ root: new URL("./", import.meta.url), styleLibrary?: "@sharadox/x-web-library", locales?: Locales (from @sharadox/internationalization-web-library), productionDomain?: "example.com", next?: NextConfig })
-- Sass loadPaths: node_modules/<styleLibrary>/distribution, src
-- redirects (all temporary, never permanent): *.vercel.app → https://<productionDomain>/:path* when productionDomain is set; "/" and addresses without a language → remembered/browser/default locale; then next.redirects()
-- experimental.globalNotFound is on (one 404 for addresses outside every route: src/app/global-not-found.tsx); next.experimental can override
-- headers: X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options DENY, Permissions-Policy (no camera/mic/geo/payment); then next.headers()
-- /domain-redirect: vercelAppRedirect(domain): every *.vercel.app address to the same path on the real domain, temporarily
-- /security-header: SECURITY_HEADERS: no MIME sniffing, private referrers, no framing, no powerful features
-- License: Sharadox Open Source License 0.3.0
-- Sass load path also includes node_modules/@sharadox/style-web-library/distribution (`@use "style-helper"`)
+Full documentation: https://sharadox.com/en/documentation/next-js-configuration-web-library
+
+The Next.js configuration every Sharadox-style application shares, in one call:
+
+- **Sass:** `src/` and the site library's `distribution/` are on the load path, so `@use "style/token"` finds the library's design helpers.
+- **Languages:** `/` redirects to the language the visitor picked before, then their browser's, then the default (`@sharadox/internationalization-web-library`).
+- **Security headers on every page:** `nosniff`, a strict referrer policy, no framing, no camera, microphone, geolocation or payment.
+- **One 404 everywhere:** `experimental.globalNotFound` is on, so addresses outside every route get the site's own 404 (`src/app/global-not-found.tsx`).
+- **Real domain only:** once the site has its own domain, every `*.vercel.app` address (the project alias and each deployment) redirects to the same path on it. Every redirect is temporary (307), so browsers never keep it and any address can be used again later.
+
+## Use
+
+```ts
+// next.config.ts
+import { defineNextConfiguration } from "@sharadox/next-js-configuration-web-library/next-configuration";
+import { LOCALES } from "@sharadox/sharadox-web-library/content/locale";
+
+export default defineNextConfiguration({
+  root: new URL("./", import.meta.url),
+  styleLibrary: "@sharadox/sharadox-web-library",
+  locales: LOCALES,
+  productionDomain: "sharadox.com", // leave out while the site lives on <project>.vercel.app
+});
+```
+
+Anything else for Next.js goes in `next`. It's merged over these settings, and its `redirects()` and `headers()` are added after them.
+
+## Install
+
+```sh
+pnpm add @sharadox/next-js-configuration-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/next-js-configuration-web-library.
+
+### `@sharadox/next-js-configuration-web-library/domain-redirect`
+
+- `vercelAppRedirect(productionDomain: string): DomainRedirect[]`: Sends every `*.vercel.app` address (the project's alias and each deployment's own address) to the same path on the real domain, so the site is reachable only on its own domain.
+- `interface DomainRedirect`: One Next.js redirect matched on the host.
+
+### `@sharadox/next-js-configuration-web-library/next-configuration`
+
+- `defineNextConfiguration(properties: NextConfigurationOptions<Locale>): NextConfig`: The Next.js configuration of a Sharadox-style application: Sass finds `src/` and the site library's design helpers, `/` follows the visitor's language, every page sends security headers, and once the site has its own domain, `*.vercel.app` addresses redirect to it.
+- `interface NextConfigurationOptions`
+
+### `@sharadox/next-js-configuration-web-library/security-header`
+
+- `SECURITY_HEADERS: readonly [{ key: "X-Content-Type-Options"; value: "nosniff" }, { key: "Referrer-Policy"; value: "strict-origin-when-cross-origin" }, { key: "X-Frame-Options"; v…`: Response headers every page gets: no MIME sniffing, private referrers, no framing, no powerful features.

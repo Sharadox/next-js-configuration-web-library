@@ -1,0 +1,148 @@
+{
+  "name": "@sharadox/next-js-configuration-web-library",
+  "description": "The shared Next.js configuration: Sass load paths for a site library's design helpers, locale redirects, security headers and permanent redirects from vercel.app addresses to the real domain.",
+  "homepage": "https://sharadox.com/en/documentation/next-js-configuration-web-library",
+  "install": "pnpm add @sharadox/next-js-configuration-web-library",
+  "guide": "The Next.js configuration every Sharadox-style application shares, in one call:\n\n- **Sass:** `src/` and the site library's `distribution/` are on the load path, so `@use \"style/token\"` finds the library's design helpers.\n- **Languages:** `/` redirects to the language the visitor picked before, then their browser's, then the default (`@sharadox/internationalization-web-library`).\n- **Security headers on every page:** `nosniff`, a strict referrer policy, no framing, no camera, microphone, geolocation or payment.\n- **One 404 everywhere:** `experimental.globalNotFound` is on, so addresses outside every route get the site's own 404 (`src/app/global-not-found.tsx`).\n- **Real domain only:** once the site has its own domain, every `*.vercel.app` address (the project alias and each deployment) redirects to the same path on it. Every redirect is temporary (307), so browsers never keep it and any address can be used again later.\n\n## Use\n\n```ts\n// next.config.ts\nimport { defineNextConfiguration } from \"@sharadox/next-js-configuration-web-library/next-configuration\";\nimport { LOCALES } from \"@sharadox/sharadox-web-library/content/locale\";\n\nexport default defineNextConfiguration({\n  root: new URL(\"./\", import.meta.url),\n  styleLibrary: \"@sharadox/sharadox-web-library\",\n  locales: LOCALES,\n  productionDomain: \"sharadox.com\", // leave out while the site lives on <project>.vercel.app\n});\n```\n\nAnything else for Next.js goes in `next`. It's merged over these settings, and its `redirects()` and `headers()` are added after them.",
+  "modules": [
+    {
+      "name": "domain-redirect",
+      "summary": "",
+      "exports": [
+        {
+          "name": "vercelAppRedirect",
+          "kind": "function",
+          "import": "@sharadox/next-js-configuration-web-library/domain-redirect",
+          "signatures": ["vercelAppRedirect(productionDomain: string): DomainRedirect[]"],
+          "summary": "Sends every `*.vercel.app` address (the project's alias and each deployment's own address) to the same path on\nthe real domain, so the site is reachable only on its own domain. Temporary on purpose: browsers don't keep it,\nso the addresses can be used again later.",
+          "examples": [
+            "vercelAppRedirect(\"sharadox.com\"); // [{ source: \"/:path*\", has: [{ type: \"host\", value: \".*\\\\.vercel\\\\.app\" }], destination: \"https://sharadox.com/:path*\", permanent: false }]"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DomainRedirect",
+          "kind": "interface",
+          "import": "@sharadox/next-js-configuration-web-library/domain-redirect/type",
+          "signatures": ["interface DomainRedirect"],
+          "summary": "One Next.js redirect matched on the host.",
+          "examples": [],
+          "members": [
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "has",
+              "type": "{ type: \"host\"; value: string }[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "destination",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "permanent",
+              "type": "false",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "next-configuration",
+      "summary": "",
+      "exports": [
+        {
+          "name": "defineNextConfiguration",
+          "kind": "function",
+          "import": "@sharadox/next-js-configuration-web-library/next-configuration",
+          "signatures": ["defineNextConfiguration(properties: NextConfigurationOptions<Locale>): NextConfig"],
+          "summary": "The Next.js configuration of a Sharadox-style application: Sass finds `src/` and the site library's design\nhelpers, `/` follows the visitor's language, every page sends security headers, and once the site has its own\ndomain, `*.vercel.app` addresses redirect to it.",
+          "examples": [
+            "// next.config.ts\nexport default defineNextConfiguration({ root: new URL(\"./\", import.meta.url), styleLibrary: \"@sharadox/sharadox-web-library\",\n  locales: LOCALES, productionDomain: \"sharadox.com\" });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "NextConfigurationOptions",
+          "kind": "interface",
+          "import": "@sharadox/next-js-configuration-web-library/next-configuration/type",
+          "signatures": ["interface NextConfigurationOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "root",
+              "type": "string | URL",
+              "optional": false,
+              "summary": "The application folder: pass `new URL(\"./\", import.meta.url)` from next.config.ts.",
+              "default": ""
+            },
+            {
+              "name": "styleLibrary",
+              "type": "string",
+              "optional": true,
+              "summary": "The site's library whose Sass design helpers the application `@use`s (for example\n\"@sharadox/sharadox-web-library\"); its `distribution/` goes on the Sass load path, after `src/`.",
+              "default": ""
+            },
+            {
+              "name": "locales",
+              "type": "Locales<Locale>",
+              "optional": true,
+              "summary": "The site's locales: `/` then redirects to the remembered, browser or default locale.",
+              "default": ""
+            },
+            {
+              "name": "productionDomain",
+              "type": "string",
+              "optional": true,
+              "summary": "The real domain once the site has one (for example \"sharadox.com\"): every `*.vercel.app` address then\nredirects there (temporarily, so it can be undone), so the site is only reachable on its own domain.",
+              "default": ""
+            },
+            {
+              "name": "next",
+              "type": "NextConfig",
+              "optional": true,
+              "summary": "Anything else for Next.js; merged over these settings.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "security-header",
+      "summary": "",
+      "exports": [
+        {
+          "name": "SECURITY_HEADERS",
+          "kind": "constant",
+          "import": "@sharadox/next-js-configuration-web-library/security-header",
+          "signatures": [
+            "SECURITY_HEADERS: readonly [{ key: \"X-Content-Type-Options\"; value: \"nosniff\" }, { key: \"Referrer-Policy\"; value: \"strict-origin-when-cross-origin\" }, { key: \"X-Frame-Options\"; v…"
+          ],
+          "summary": "Response headers every page gets: no MIME sniffing, private referrers, no framing, no powerful features.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
